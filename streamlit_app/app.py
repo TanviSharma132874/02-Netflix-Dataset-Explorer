@@ -39,7 +39,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_PATH = BASE_DIR / "data" / "netflix_cleaned.csv"
 OUTPUTS_DIR = BASE_DIR / "outputs"
 
