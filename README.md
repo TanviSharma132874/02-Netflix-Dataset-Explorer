@@ -80,10 +80,7 @@ Add screenshots here after running the app locally (for example, inside an `asse
 ├── README.md                           # Project documentation
 ├── data/
 │   └── netflix_cleaned.csv             # Cleaned dataset (8,806 rows)
-├── notebooks/                          # Empty folder reserved for notebooks
-└── outputs/
-    ├── content_type_distribution.png   # Saved Movies vs TV Shows plot
-    └── titles_added_per_year.png       # Saved yearly additions plot
+└── README.md                           # Project documentation
 ```
 
 ## How to Run Locally
