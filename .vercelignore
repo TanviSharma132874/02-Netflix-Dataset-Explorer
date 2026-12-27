@@ -1,7 +1,8 @@
-# Ignore Python/Streamlit files so Vercel only deploys the static public/ site
-*.py
-streamlit_app/
-requirements.txt
-data/
-notebooks/
-outputs/
+# Ignore root-level Python/Streamlit files only (leading slash keeps web/data/ intact!)
+/*.py
+/streamlit_app/
+/requirements.txt
+/data/
+/notebooks/
+/outputs/
+/public/

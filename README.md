@@ -29,7 +29,7 @@ All cleaning and initial EDA were done in [01b_netflix_dataset_explorer.py](01b_
 6. Extracted numeric `duration_value` and `duration_unit` (`"Seasons"` normalized to `"Season"`).
 7. Split comma-separated `listed_in` (genres) and `country` columns so each title is counted accurately per genre and country.
 
-The Streamlit app (`app.py`) loads `data/netflix_cleaned.csv` using relative paths and organizes the work into four tabs: **Overview**, **Data insights**, **Try it** (interactive catalog search and filter), and **About the method**.
+The static website lives in `web/` (configured for Vercel via `vercel.json`), with Overview, Insights, Explore titles (search titles, summaries, and directors), Method, and Limitations. The original Streamlit app is preserved at `streamlit_app/app.py`.
 
 ## Results
 
@@ -62,18 +62,18 @@ Add screenshots here after running the app locally (for example, inside an `asse
 
 ```text
 02_Netflix_Dataset_Explorer/
-├── public/                             # Static HTML/CSS/JS web app (Vercel)
+├── web/                                # Static HTML/CSS/JS website (Vercel)
 │   ├── index.html
-│   ├── styles.css
-│   ├── app.js
+│   ├── style.css
+│   ├── script.js
 │   ├── data/
-│   │   ├── summary.json                # Precomputed stats & chart data
-│   │   └── titles.json                 # Compact catalog for search/filter
-│   └── outputs/                        # Copies of saved notebook plots
-├── vercel.json                         # Vercel static deployment config
+│   │   ├── summary.json                # Precomputed stats & chart data (~6.5 KB)
+│   │   └── titles.json                 # Compact title + summary index (~2.93 MB)
+│   └── images/                         # Saved notebook plots for the site
+├── vercel.json                         # Vercel static deployment config (outputDirectory: web)
 ├── .vercelignore                       # Excludes Python files from Vercel builds
 ├── streamlit_app/
-│   └── app.py                          # Streamlit web app (optional)
+│   └── app.py                          # Original Streamlit web app (unchanged)
 ├── 01b_netflix_dataset_explorer.py     # Original Colab-exported EDA & cleaning script
 ├── requirements.txt                    # Pinned Python dependencies
 ├── .gitignore                          # Git ignore rules
@@ -91,7 +91,7 @@ Add screenshots here after running the app locally (for example, inside an `asse
 **HTML / CSS / JS web app (Vercel build):**
 
 ```bash
-cd public
+cd web
 python -m http.server 8000
 ```
 
@@ -107,8 +107,8 @@ streamlit run streamlit_app/app.py
 ### Deploying to Vercel (HTML / CSS / JS)
 
 1. Push this folder to [02-Netflix-Dataset-Explorer](https://github.com/TanviSharma132874/02-Netflix-Dataset-Explorer) on GitHub.
-2. On Vercel, import the repository. `vercel.json` serves `public/` as a static site (no Python build needed).
-3. If your Vercel project was previously detected as Python, go to **Settings → Build & Deployment → Framework Preset**, select **Other**, and redeploy.
+2. On Vercel, import the repository. `vercel.json` serves `web/` as a static site (no Python build needed).
+3. If your Vercel project was previously detected as Python, go to **Settings → Build & Deployment → Framework Preset**, select **Other**, set **Output Directory** to `web`, and redeploy the latest commit.
 
 ## Tech Stack
 

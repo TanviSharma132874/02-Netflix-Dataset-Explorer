@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Netflix Dataset Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <div class="brand-row">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <h1>Netflix Dataset Explorer</h1>
+      </div>
+      <p class="subtitle">
+        Explore the cleaned Netflix Movies and TV Shows catalog — content mix, trends over time,
+        genres, countries, ratings, durations, and an interactive title &amp; summary explorer.
+      </p>
+      <nav class="tabs" role="tablist" aria-label="Dashboard sections">
+        <button id="tab-btn-overview" class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-overview" data-tab="overview">Overview</button>
+        <button id="tab-btn-insights" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-insights" data-tab="insights">Insights</button>
+        <button id="tab-btn-explore" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-explore" data-tab="explore">Explore titles</button>
+        <button id="tab-btn-method" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-method" data-tab="method">Method</button>
+        <button id="tab-btn-limitations" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-limitations" data-tab="limitations">Limitations</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-content" tabindex="-1">
+    <div id="error-banner" class="banner error hidden" role="alert"></div>
+
+    <!-- OVERVIEW -->
+    <section id="tab-overview" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-overview">
+      <div class="card intro-card">
+        <h2>What this project is about</h2>
+        <p>
+          This is an exploratory data analysis (EDA) project on the Netflix Movies and TV Shows catalog.
+          It cleans the raw catalog records, splits multi-value fields like genres and countries, adds time
+          and duration features, and visualizes how Netflix's library is shaped. There is no machine learning
+          prediction model in this project — the focus is understanding the data clearly.
+        </p>
+      </div>
+
+      <div id="kpi-grid" class="kpi-grid" aria-label="Key dataset metrics"></div>
+      <p id="kpi-footnote" class="caption"></p>
+
+      <div class="card">
+        <h2>Plain-language takeaways</h2>
+        <div id="takeaways-grid" class="two-col-list"></div>
+      </div>
+
+      <div class="card">
+        <h2>Saved charts from the notebook</h2>
+        <div class="chart-grid-2">
+          <figure class="saved-fig">
+            <img src="images/content_type_distribution.png" alt="Bar chart comparing the number of Movies and TV Shows on Netflix" loading="lazy" />
+            <figcaption>Saved output: Movies vs TV Shows</figcaption>
+          </figure>
+          <figure class="saved-fig">
+            <img src="images/titles_added_per_year.png" alt="Stacked bar chart of Movies and TV Shows added to Netflix per year" loading="lazy" />
+            <figcaption>Saved output: Titles Added per Year by Type</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- INSIGHTS -->
+    <section id="tab-insights" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-insights">
+      <div class="section-head">
+        <h2>Interactive charts</h2>
+        <p class="caption">Hover or tap any bar or point to see exact counts. On mobile, scroll vertically through each chart.</p>
+      </div>
+
+      <h3 class="group-title">1. Movies vs TV Shows</h3>
+      <div class="chart-grid-2">
+        <div class="card chart-card">
+          <h4>Number of Titles by Type</h4>
+          <div class="chart-wrap"><canvas id="chart-type-bar" role="img" aria-label="Bar chart of total Movies vs TV Shows"></canvas></div>
+        </div>
+        <div class="card chart-card">
+          <h4>Share of Movies vs TV Shows</h4>
+          <div class="chart-wrap"><canvas id="chart-type-pie" role="img" aria-label="Doughnut chart showing percentage of Movies vs TV Shows"></canvas></div>
+        </div>
+      </div>
+
+      <h3 class="group-title">2. Titles Added Over Time</h3>
+      <div class="card chart-card">
+        <div class="card-head-inline">
+          <h4>Titles Added per Year by Type</h4>
+          <div class="segmented" role="group" aria-label="Yearly additions chart style">
+            <button type="button" class="seg-btn active" data-add-style="bar" aria-pressed="true">Stacked bar</button>
+            <button type="button" class="seg-btn" data-add-style="line" aria-pressed="false">Line trend</button>
+          </div>
+        </div>
+        <div class="chart-wrap tall"><canvas id="chart-add-year" role="img" aria-label="Titles added per year by content type"></canvas></div>
+      </div>
+      <div class="card chart-card">
+        <h4>Titles Added by Month (All Years Combined)</h4>
+        <div class="chart-wrap"><canvas id="chart-add-month" role="img" aria-label="Titles added by month across all years"></canvas></div>
+      </div>
+
+      <h3 class="group-title">3. Release Year Distribution &amp; Decade Mix</h3>
+      <div class="chart-grid-2">
+        <div class="card chart-card">
+          <h4>Titles by Release Year</h4>
+          <div class="chart-wrap"><canvas id="chart-release-year" role="img" aria-label="Number of titles by original release year"></canvas></div>
+        </div>
+        <div class="card chart-card">
+          <h4>Share of Movies vs TV Shows by Decade (%)</h4>
+          <div class="chart-wrap"><canvas id="chart-decade-share" role="img" aria-label="Percentage share of Movies vs TV Shows by release decade"></canvas></div>
+        </div>
+      </div>
+
+      <h3 class="group-title">4. Content Ratings</h3>
+      <div class="chart-grid-2 asymmetric">
+        <div class="card chart-card">
+          <h4>Ratings by Content Type</h4>
+          <div class="chart-wrap tall"><canvas id="chart-ratings" role="img" aria-label="Content ratings broken down by Movies and TV Shows"></canvas></div>
+        </div>
+        <div class="card chart-card">
+          <h4>Rating Share Within Each Type (%)</h4>
+          <div id="hm-ratings" class="table-scroll"></div>
+        </div>
+      </div>
+
+      <h3 class="group-title">5. Top 10 Genres</h3>
+      <div class="chart-grid-2">
+        <div class="card chart-card">
+          <h4>Top 10 Genres by Unique Titles</h4>
+          <div class="chart-wrap tall"><canvas id="chart-genres" role="img" aria-label="Top 10 genres by number of unique titles"></canvas></div>
+        </div>
+        <div class="card chart-card">
+          <h4>Top 10 Genres by Content Type</h4>
+          <div id="hm-genre-type" class="table-scroll"></div>
+        </div>
+      </div>
+      <div class="card chart-card">
+        <h4>Top 10 Genres by Release Decade</h4>
+        <div id="hm-genre-decade" class="table-scroll"></div>
+      </div>
+
+      <h3 class="group-title">6. Top 10 Countries (Excluding "Unknown")</h3>
+      <div class="chart-grid-2">
+        <div class="card chart-card">
+          <h4>Top 10 Countries by Unique Titles</h4>
+          <div class="chart-wrap tall"><canvas id="chart-countries" role="img" aria-label="Top 10 countries by number of unique titles"></canvas></div>
+        </div>
+        <div class="card chart-card">
+          <h4>Top Countries: Movies vs TV Shows</h4>
+          <div class="chart-wrap tall"><canvas id="chart-country-type" role="img" aria-label="Top countries broken down by Movies and TV Shows"></canvas></div>
+        </div>
+      </div>
+
+      <h3 class="group-title">7. Movie Durations &amp; TV Show Seasons</h3>
+      <div class="chart-grid-2">
+        <div class="card chart-card">
+          <h4>Movie Duration Distribution (Minutes)</h4>
+          <div class="chart-wrap"><canvas id="chart-movie-dur" role="img" aria-label="Distribution of movie durations in minutes"></canvas></div>
+        </div>
+        <div class="card chart-card">
+          <h4>TV Shows by Number of Seasons</h4>
+          <div class="chart-wrap"><canvas id="chart-tv-seasons" role="img" aria-label="Number of TV shows by season count"></canvas></div>
+        </div>
+      </div>
+      <div class="card chart-card">
+        <h4>Median Movie Duration by Release Decade</h4>
+        <div class="chart-wrap"><canvas id="chart-med-dur-decade" role="img" aria-label="Median movie duration by release decade"></canvas></div>
+      </div>
+
+      <h3 class="group-title">8. Release Gap (year_added &minus; release_year)</h3>
+      <div class="card">
+        <div class="chart-grid-2">
+          <div id="gap-table" class="table-scroll"></div>
+          <div class="gap-note">
+            <p>
+              In plain words: <strong>movies</strong> tend to be added later after release than
+              <strong>TV shows</strong>. The median TV show is added in the same year it was released
+              (<strong>0 years</strong> gap), while the median movie is added <strong>2 years</strong> after release.
+            </p>
+            <p id="gap-quirk" class="caption"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPLORE (INTERACTIVE FEATURE) -->
+    <section id="tab-explore" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-explore">
+      <div class="card">
+        <h2>Search &amp; Filter Titles or Summaries</h2>
+        <p class="subtitle-sm">
+          Since this project has no predictive ML model, use this explorer to search Netflix titles,
+          plot summaries, and directors — and filter by type, genre, country, rating, or release year.
+        </p>
+
+        <div class="filters-grid">
+          <div class="field span-2">
+            <label for="f-search">Search title, summary, or director</label>
+            <input id="f-search" type="search" placeholder="e.g. Stranger Things, detective, documentary, Nolan" />
+          </div>
+          <div class="field">
+            <label for="f-type">Content type</label>
+            <select id="f-type">
+              <option value="All">All</option>
+              <option value="Movie">Movie</option>
+              <option value="TV Show">TV Show</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-genre">Genre</label>
+            <select id="f-genre"><option value="">All genres</option></select>
+          </div>
+          <div class="field">
+            <label for="f-country">Country</label>
+            <select id="f-country"><option value="">All countries</option></select>
+          </div>
+          <div class="field">
+            <label for="f-rating">Rating</label>
+            <select id="f-rating"><option value="">All ratings</option></select>
+          </div>
+          <div class="field">
+            <label for="f-year-min">From release year</label>
+            <input id="f-year-min" type="number" />
+          </div>
+          <div class="field">
+            <label for="f-year-max">To release year</label>
+            <input id="f-year-max" type="number" />
+          </div>
+          <div class="field">
+            <label for="f-sort">Sort by</label>
+            <select id="f-sort">
+              <option value="added_desc">Most recently added</option>
+              <option value="release_desc">Newest release year</option>
+              <option value="release_asc">Oldest release year</option>
+              <option value="title_asc">Title (A–Z)</option>
+              <option value="dur_desc">Longest duration / seasons</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filter-actions">
+          <button type="button" id="btn-reset" class="btn secondary">Reset filters</button>
+          <button type="button" id="btn-download" class="btn primary">Download matching CSV</button>
+        </div>
+      </div>
+
+      <div id="explore-loading" class="banner info" role="status">Loading catalog titles…</div>
+      <div id="explore-empty" class="banner warning hidden" role="status">
+        No titles matched your current filters. Try clearing the search box, widening the release year range,
+        or changing a dropdown filter.
+      </div>
+
+      <div id="explore-results" class="hidden">
+        <div id="explore-kpis" class="kpi-grid cols-3"></div>
+        <div class="card table-card">
+          <div class="table-toolbar">
+            <span id="page-info" class="caption" aria-live="polite"></span>
+            <div class="pager">
+              <button type="button" id="btn-prev" class="btn secondary sm">Previous</button>
+              <button type="button" id="btn-next" class="btn secondary sm">Next</button>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" aria-label="Filtered Netflix titles">
+              <thead>
+                <tr>
+                  <th scope="col">Title</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">Year</th>
+                  <th scope="col">Rating</th>
+                  <th scope="col">Duration</th>
+                  <th scope="col">Genres</th>
+                  <th scope="col">Country</th>
+                  <th scope="col">Added</th>
+                </tr>
+              </thead>
+              <tbody id="results-tbody"></tbody>
+            </table>
+          </div>
+          <p class="caption hint-row">Click any row (or press Enter while focused on a row) to read its full summary and details.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- METHOD -->
+    <section id="tab-method" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-method">
+      <div class="card">
+        <h2>How the dataset was cleaned and analyzed</h2>
+        <p>
+          All data cleaning and feature engineering live in <code>01b_netflix_dataset_explorer.py</code>
+          (exported from Google Colab). This website displays summaries exported from the cleaned file
+          <code>data/netflix_cleaned.csv</code> without altering its values or logic.
+        </p>
+
+        <h3>Cleaning steps</h3>
+        <ol class="clean-list">
+          <li><strong>Fixed misplaced durations:</strong> Rows where <code>rating</code> contained <code>"min"</code> had that value moved to <code>duration</code>, and <code>rating</code> was set to missing before imputation.</li>
+          <li><strong>Trimmed extra spaces:</strong> Stripped leading/trailing whitespace from <code>type</code>, <code>title</code>, <code>director</code>, <code>cast</code>, <code>country</code>, <code>date_added</code>, <code>rating</code>, <code>duration</code>, and <code>listed_in</code>.</li>
+          <li><strong>Filled missing labels:</strong> Missing <code>director</code>, <code>cast</code>, <code>country</code>, and <code>rating</code> values were filled with <code>"Unknown"</code>.</li>
+          <li><strong>Removed duplicates:</strong> Dropped duplicate rows while ignoring <code>show_id</code>, keeping the first occurrence (8,806 unique titles remain).</li>
+          <li><strong>Parsed dates &amp; engineered time features:</strong> Converted <code>date_added</code> to datetime and extracted <code>year_added</code>, <code>month_added</code>, <code>month_name_added</code>, and <code>release_gap = year_added - release_year</code>.</li>
+          <li><strong>Parsed durations:</strong> Extracted numeric <code>duration_value</code> and text <code>duration_unit</code>, normalizing <code>"Seasons"</code> to <code>"Season"</code>.</li>
+          <li><strong>Split multi-value columns for charts:</strong> Exploded comma-separated <code>listed_in</code> (genres) and <code>country</code> values so each title is counted accurately per genre or country.</li>
+        </ol>
+
+        <h3>Dataset columns (<code>data/netflix_cleaned.csv</code>)</h3>
+        <div class="table-scroll">
+          <table class="data-table compact">
+            <thead>
+              <tr><th scope="col">Column</th><th scope="col">Meaning</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>show_id</code></td><td>Unique identifier for each title</td></tr>
+              <tr><td><code>type</code></td><td>Movie or TV Show</td></tr>
+              <tr><td><code>title</code></td><td>Title name</td></tr>
+              <tr><td><code>director</code></td><td>Director(s), or "Unknown" if missing</td></tr>
+              <tr><td><code>cast</code></td><td>Cast list, or "Unknown" if missing (omitted from web JSON to keep download size smaller)</td></tr>
+              <tr><td><code>country</code></td><td>Country or comma-separated countries, or "Unknown"</td></tr>
+              <tr><td><code>date_added</code></td><td>Date the title was added to Netflix</td></tr>
+              <tr><td><code>release_year</code></td><td>Original release year</td></tr>
+              <tr><td><code>rating</code></td><td>Content maturity rating (e.g., TV-MA, PG-13), or "Unknown"</td></tr>
+              <tr><td><code>duration</code></td><td>Original duration string (minutes for movies, seasons for TV shows)</td></tr>
+              <tr><td><code>listed_in</code></td><td>Comma-separated genres/categories</td></tr>
+              <tr><td><code>description</code></td><td>Short synopsis / summary</td></tr>
+              <tr><td><code>year_added</code></td><td>Year extracted from <code>date_added</code></td></tr>
+              <tr><td><code>month_added</code></td><td>Month number (1–12) extracted from <code>date_added</code></td></tr>
+              <tr><td><code>month_name_added</code></td><td>Month name extracted from <code>date_added</code></td></tr>
+              <tr><td><code>release_gap</code></td><td><code>year_added</code> minus <code>release_year</code></td></tr>
+              <tr><td><code>duration_value</code></td><td>Numeric duration (minutes or number of seasons)</td></tr>
+              <tr><td><code>duration_unit</code></td><td>Unit (<code>"min"</code> or <code>"Season"</code>)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="source-link">
+          Dataset source:
+          <a href="https://www.kaggle.com/datasets/shivamb/netflix-shows" target="_blank" rel="noopener noreferrer">
+            Netflix Movies and TV Shows on Kaggle
+          </a>
+        </p>
+      </div>
+    </section>
+
+    <!-- LIMITATIONS -->
+    <section id="tab-limitations" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-limitations">
+      <div class="card">
+        <h2>Known limitations &amp; data quirks</h2>
+        <p>
+          These limitations come directly from the cleaned dataset and should be kept in mind when reading
+          the charts and search results:
+        </p>
+        <ul id="limitations-list" class="clean-list"></ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- Title Detail Modal -->
+  <div id="detail-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-content card">
+      <button type="button" id="modal-close" class="modal-close" aria-label="Close detail dialog">&times;</button>
+      <span id="modal-type" class="badge"></span>
+      <h2 id="modal-title"></h2>
+      <p id="modal-meta" class="caption"></p>
+      <p id="modal-desc" class="modal-desc"></p>
+      <dl class="detail-dl">
+        <dt>Genres</dt><dd id="modal-genres"></dd>
+        <dt>Country</dt><dd id="modal-country"></dd>
+        <dt>Director</dt><dd id="modal-director"></dd>
+      </dl>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>Netflix Dataset Explorer · Static HTML/CSS/JS site for Vercel</span>
+      <a href="https://github.com/TanviSharma132874/02-Netflix-Dataset-Explorer" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+    </div>
+  </footer>
+</body>
+</html>
