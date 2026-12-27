@@ -1,6 +1,6 @@
 # Netflix Dataset Explorer
 
-**Live demo:** <!-- LIVE_DEMO -->Not deployed yet<!-- /LIVE_DEMO -->
+**Live demo:** <!-- LIVE_DEMO -->[https://02-netflix-dataset-explorer-5vzdpeefy.vercel.app/](https://02-netflix-dataset-explorer-5vzdpeefy.vercel.app/)<!-- /LIVE_DEMO -->
 
 An exploratory data analysis (EDA) project on the Netflix Movies and TV Shows catalog, with an **HTML/CSS/JS web app** (configured for Vercel) and an optional **Streamlit app** (`streamlit_app/app.py`).
 
