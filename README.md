@@ -2,7 +2,7 @@
 
 **Live demo:** <!-- LIVE_DEMO -->Not deployed yet<!-- /LIVE_DEMO -->
 
-An exploratory data analysis (EDA) project and interactive Streamlit web app built on the Netflix Movies and TV Shows catalog.
+An exploratory data analysis (EDA) project on the Netflix Movies and TV Shows catalog, with an **HTML/CSS/JS web app** (configured for Vercel) and a **Streamlit app** (`app.py`).
 
 ## Problem
 
@@ -62,7 +62,16 @@ Add screenshots here after running the app locally (for example, inside an `asse
 
 ```text
 02_Netflix_Dataset_Explorer/
-├── app.py                              # Streamlit web app
+├── public/                             # Static HTML/CSS/JS web app (Vercel)
+│   ├── index.html
+│   ├── styles.css
+│   ├── app.js
+│   ├── data/
+│   │   ├── summary.json                # Precomputed stats & chart data
+│   │   └── titles.json                 # Compact catalog for search/filter
+│   └── outputs/                        # Copies of saved notebook plots
+├── vercel.json                         # Vercel static deployment config
+├── app.py                              # Streamlit web app (optional)
 ├── 01b_netflix_dataset_explorer.py     # Original Colab-exported EDA & cleaning script
 ├── requirements.txt                    # Pinned Python dependencies
 ├── .gitignore                          # Git ignore rules
@@ -77,27 +86,32 @@ Add screenshots here after running the app locally (for example, inside an `asse
 
 ## How to Run Locally
 
-Use **Python 3.10** (same version tested locally and recommended for Streamlit Community Cloud).
+**HTML / CSS / JS web app (Vercel build):**
+
+```bash
+cd public
+python -m http.server 8000
+```
+
+Then open `http://localhost:8000` in your browser.
+
+**Streamlit app (optional, Python 3.10):**
 
 ```bash
 pip install -r requirements.txt
 streamlit run app.py
 ```
 
-### Deploying to Streamlit Community Cloud
+### Deploying to Vercel (HTML / CSS / JS)
 
 1. Push this folder to [02-Netflix-Dataset-Explorer](https://github.com/TanviSharma132874/02-Netflix-Dataset-Explorer) on GitHub.
-2. Go to Streamlit Community Cloud and create a new app pointing to `app.py`.
-3. Select **Python 3.10** in the advanced settings.
-4. `data/netflix_cleaned.csv` is ~3.59 MB, so it can stay committed in GitHub for deployment.
+2. On Vercel, import the repository. `vercel.json` serves `public/` as a static site (no Python build needed).
+3. If your Vercel project was previously detected as Python, go to **Settings → Build & Deployment → Framework Preset**, select **Other**, and redeploy.
 
 ## Tech Stack
 
-- Python 3.10
-- Streamlit
-- pandas
-- NumPy
-- Plotly
+- HTML, CSS, JavaScript, Chart.js (Vercel static web app)
+- Python 3.10, Streamlit, pandas, NumPy, Plotly (optional Streamlit app)
 - Matplotlib & Seaborn (used in `01b_netflix_dataset_explorer.py`)
 
 ## What I Learned
